@@ -132,7 +132,7 @@
   /* ---------- lectura ---------- */
   async function list() {
     try {
-      var rows = await request('repo_items?select=' + LIST_COLS + '&order=created_at.desc&limit=1000');
+      var rows = await request('repo_items?select=' + LIST_COLS + '&order=created_at.desc&limit=1000', { timeout: 8000 });
       rows = rows || [];
       lsSet(LS_CACHE, rows);
       return rows;
@@ -204,15 +204,22 @@
   }
 
   /* ---------- actualización automática (ligera) ---------- */
-  var pollTimer = null, lastSig = '', visHandler = null;
+  var pollTimer = null, lastSig = '', visHandler = null, pollInFlight = false, queuedRefresh = false;
   function startPolling(cb, ms) {
     stopPolling();
     async function tick(force) {
+      if (pollInFlight) { queuedRefresh = queuedRefresh || !!force; return; }
+      pollInFlight = true;
       try {
         var rows = await list();
         var sig = JSON.stringify(rows);
         if (force || sig !== lastSig) { lastSig = sig; cb(rows, null); }
-      } catch (e) { cb(null, e); }
+      } catch (e) {
+        cb(null, e);
+      } finally {
+        pollInFlight = false;
+        if (queuedRefresh) { queuedRefresh = false; tick(true); }
+      }
     }
     tick(true);
     pollTimer = setInterval(function () { if (!document.hidden) tick(false); }, ms || 30000);
