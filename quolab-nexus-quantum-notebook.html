@@ -623,7 +623,18 @@ function parseQiskitCircuitCode(source){
   if((m=line.match(/\bqc\.measure\s*\(\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*,\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*\)/i))){add('M',qval(m[1],m[2]));continue;}
   if((m=line.match(/\bqc\.measure\s*\(\s*\[([^\]]+)\]\s*,\s*\[([^\]]+)\]\s*\)/i))){[...m[1].matchAll(/\d+/g)].forEach(x=>add('M',+x[0]));continue;}
   if(/\bqc\.(?:barrier|measure_all)\s*\(/.test(line)){if(/measure_all/.test(line))for(let q=0;q<qubits;q++)add('M',q);continue;}
-  if(/\bqc\.(?:reset|initialize|unitary|append|compose|toffoli|mcp|mcx)\s*\(/.test(line))warnings.push(line.trim().slice(0,100));
+  const unknown=line.match(/\bqc\.([A-Za-z_]\w*)\s*\((.*)\)/i);
+  if(unknown&&!/^(?:h|x|y|z|s|t|sx|rx|ry|rz|cx|cz|swap|ccx|cswap|measure|barrier|measure_all)$/i.test(unknown[1])){
+   const qs=[...unknown[2].matchAll(/[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]/g)].map(x=>Number(x[1])).filter(Number.isInteger);
+   if(qs.length){
+    const sorted=[...new Set(qs)].sort((a,b)=>a-b),q=sorted[0],q2=sorted[sorted.length-1];
+    gates.push({id:'BLK',q,q2,qs:sorted,uid:gates.length+1,def:{bg:'#6a1b9a',sym:unknown[1]},block:{label:unknown[1],sub:'imported operation',tip:line.trim(),w:1}});
+    qubits=Math.max(qubits,q2+1);
+    warnings.push('Preserved as an opaque gate block: '+unknown[1]);
+   }else if(/\bqc\.(?:reset|initialize|unitary|append|compose|toffoli|mcp|mcx)\s*\(/i.test(line)){
+    warnings.push('Operation retained in source; visual qubit operands could not be inferred: '+line.trim().slice(0,100));
+   }
+  }
  }
  return {circuitData:{qubits:Math.max(1,Math.min(20,qubits)),gates},warnings};
 }
