@@ -45,54 +45,56 @@
   /* ---------- petición HTTP a Supabase ---------- */
   async function request(path, opts) {
     opts = opts || {};
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, opts.timeout || 25000);
-    try {
-      var isRpc = path.indexOf('rpc/') === 0;
-      var url = isRpc
-        ? CFG.url + '/functions/v1/quolab-nexus-admin'
-        : CFG.url + '/rest/v1/' + path;
-      var requestBody = isRpc
-        ? { action: path.slice(4), params: opts.body || {} }
-        : opts.body;
-      var res;
-      var attempts = (opts.method || 'GET') === 'GET' ? 3 : 1;
-      for (var attempt = 0; attempt < attempts; attempt++) {
-        try {
-          res = await fetch(url, {
-        method: opts.method || 'GET',
-        cache: 'no-store',
-        headers: {
-          'apikey': CFG.key,
-          'Authorization': 'Bearer ' + CFG.key,
-          'Content-Type': 'application/json'
-        },
-        body: requestBody ? JSON.stringify(requestBody) : undefined,
-        signal: ctrl.signal
-          });
-          if (res.status < 500 && res.status !== 408 && res.status !== 429) break;
-          if (attempt === attempts - 1) break;
-        } catch (networkError) {
-          if (attempt === attempts - 1 || attempts === 1) throw networkError;
+    var isRpc = path.indexOf('rpc/') === 0;
+    var url = isRpc
+      ? CFG.url + '/functions/v1/quolab-nexus-admin'
+      : CFG.url + '/rest/v1/' + path;
+    var requestBody = isRpc
+      ? { action: path.slice(4), params: opts.body || {} }
+      : opts.body;
+    var method = opts.method || 'GET';
+    var attempts = method === 'GET' ? 2 : 1;
+    var lastError = null;
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function (c) { return function () { c.abort(); }; }(ctrl), opts.timeout || 12000);
+      try {
+        var res = await fetch(url, {
+          method: method,
+          cache: 'no-store',
+          headers: {
+            'apikey': CFG.key,
+            'Authorization': 'Bearer ' + CFG.key,
+            'Content-Type': 'application/json'
+          },
+          body: requestBody ? JSON.stringify(requestBody) : undefined,
+          signal: ctrl.signal
+        });
+        if ((res.status >= 500 || res.status === 408 || res.status === 429) && attempt < attempts - 1) {
+          lastError = new Error('HTTP ' + res.status);
+          clearTimeout(timer);
+          await new Promise(function (resolve) { setTimeout(resolve, 500); });
+          continue;
         }
-        await new Promise(function (resolve) { setTimeout(resolve, 800 * Math.pow(2, attempt)); });
+        var text = await res.text();
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+        if (!res.ok) {
+          var msg = (data && (data.error || data.message)) ? (data.error || data.message) : ('HTTP ' + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          throw err;
+        }
+        return isRpc ? data.data : data;
+      } catch (e) {
+        lastError = e && e.name === 'AbortError' ? new Error('Request timed out after ' + (opts.timeout || 12000) + ' ms') : e;
+        if (attempt >= attempts - 1) throw lastError;
+        await new Promise(function (resolve) { setTimeout(resolve, 500); });
+      } finally {
+        clearTimeout(timer);
       }
-      var text = await res.text();
-      var data = null;
-      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
-      if (!res.ok) {
-        var msg = (data && (data.error || data.message)) ? (data.error || data.message) : ('HTTP ' + res.status);
-        var err = new Error(msg);
-        err.status = res.status;
-        throw err;
-      }
-      return isRpc ? data.data : data;
-    } catch (e) {
-      if (e && e.name === 'AbortError') throw new Error('Request timed out');
-      throw e;
-    } finally {
-      clearTimeout(timer);
     }
+    throw lastError || new Error('Request failed');
   }
 
   function checkSize(content) {
