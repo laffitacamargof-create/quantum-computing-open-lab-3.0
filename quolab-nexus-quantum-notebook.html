@@ -615,13 +615,12 @@ function parseQiskitCircuitCode(source){
  let qubits=decl?Math.max(1,Math.min(20,Number(decl[1]))):1;
  const add=(id,q,q2,q3)=>{const def=NB_GATE_DEFS[id];if(!def)return;gates.push({id,q,q2,q3,uid:gates.length+1,def:{bg:def.bg,sym:def.sym,code:def.code}});qubits=Math.max(qubits,q+1,(q2??-1)+1,(q3??-1)+1);};
  for(const line of code.split(/\r?\n/)){let m;
-  const qref='(?:[A-Za-z_]\\w*\\s*\\[\\s*(\\d+)\\s*\\]|(\\d+))';
-  const qval=m=>Number(m[1]!==undefined?m[1]:m[2]);
-  if((m=line.match(new RegExp('\\\\bqc\\\\.(h|x|y|z|s|t|sx)\\\\s*\\\\(\\\\s*'+qref+'\\\\s*\\\\)','i')))){add(m[1].toUpperCase(),qval(m.slice(2)));continue;}
-  if((m=line.match(new RegExp('\\\\bqc\\\\.(rx|ry|rz)\\\\s*\\\\(\\\\s*([^,]+),\\\\s*'+qref+'\\\\s*\\\\)','i')))){add(m[1].toUpperCase(),qval(m.slice(3)));continue;}
-  if((m=line.match(new RegExp('\\\\bqc\\\\.(cx|cz|swap)\\\\s*\\\\(\\\\s*'+qref+'\\\\s*,\\\\s*'+qref+'\\\\s*\\\\)','i')))){add(m[1].toUpperCase(),qval(m.slice(2,4)),qval(m.slice(4,6)));continue;}
-  if((m=line.match(new RegExp('\\\\bqc\\\\.(ccx|cswap)\\\\s*\\\\(\\\\s*'+qref+'\\\\s*,\\\\s*'+qref+'\\\\s*,\\\\s*'+qref+'\\\\s*\\\\)','i')))){add(m[1].toLowerCase()==='cswap'?'CSWAP':'CCX',qval(m.slice(2,4)),qval(m.slice(4,6)),qval(m.slice(6,8)));continue;}
-  if((m=line.match(new RegExp('\\\\bqc\\\\.measure\\\\s*\\\\(\\\\s*'+qref+'\\\\s*,\\\\s*'+qref+'\\\\s*\\\\)','i')))){add('M',qval(m.slice(1,3)));continue;}
+  const qval=(a,b)=>Number(a!==undefined?a:b);
+  if((m=line.match(/\bqc\.(h|x|y|z|s|t|sx)\s*\(\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*\)/i))){add(m[1].toUpperCase(),qval(m[2],m[3]));continue;}
+  if((m=line.match(/\bqc\.(rx|ry|rz)\s*\(\s*([^,]+),\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*\)/i))){add(m[1].toUpperCase(),qval(m[3],m[4]));continue;}
+  if((m=line.match(/\bqc\.(cx|cz|swap)\s*\(\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*,\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*\)/i))){add(m[1].toUpperCase(),qval(m[2],m[3]),qval(m[4],m[5]));continue;}
+  if((m=line.match(/\bqc\.(ccx|cswap)\s*\(\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*,\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*,\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*\)/i))){add(m[1].toLowerCase()==='cswap'?'CSWAP':'CCX',qval(m[2],m[3]),qval(m[4],m[5]),qval(m[6],m[7]));continue;}
+  if((m=line.match(/\bqc\.measure\s*\(\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*,\s*(?:[A-Za-z_]\w*\s*\[\s*(\d+)\s*\]|(\d+))\s*\)/i))){add('M',qval(m[1],m[2]));continue;}
   if((m=line.match(/\bqc\.measure\s*\(\s*\[([^\]]+)\]\s*,\s*\[([^\]]+)\]\s*\)/i))){[...m[1].matchAll(/\d+/g)].forEach(x=>add('M',+x[0]));continue;}
   if(/\bqc\.(?:barrier|measure_all)\s*\(/.test(line)){if(/measure_all/.test(line))for(let q=0;q<qubits;q++)add('M',q);continue;}
   if(/\bqc\.(?:reset|initialize|unitary|append|compose|toffoli|mcp|mcx)\s*\(/.test(line))warnings.push(line.trim().slice(0,100));
