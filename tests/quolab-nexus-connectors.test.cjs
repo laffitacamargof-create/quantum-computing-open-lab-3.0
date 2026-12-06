@@ -35,7 +35,7 @@ assert.match(ui, /function setCardTool\(id,tool,enabled\).*NC\.Assignments\.bind
 assert.match(ui, /NC\.ai\.list\('chat'\)\.some/);
 assert.match(ui, /AI API activated for QNexusAi/);
 assert.match(ui, /keptAI/);
-assert.match(ui, /active\.slice\(1\)\.forEach/);
+assert.match(ui, /let keptAI=false;[\s\S]*?if\(keptAI\)S\.patch\(r\.id,x=>\{x\.usage='off';\}\);else keptAI=true;/);
 assert.match(core, /return kind === 'ai' \? records\.slice\(0, 1\) : records/);
 assert.match(ui, /if\(tool!==\x27apps\x27\)records\.filter/);
 assert.match(ui, /record\.kind==='ext'&&next!==\x27off\x27/);
@@ -66,7 +66,7 @@ assert.match(core, /nexus_connectors_v1/);
 assert.match(core, /Bridge\.proxy/);
 assert.match(core, /list\(kind, tool, id\)/);
 assert.match(core, /setActive\(id, active\)/);
-assert.match(core, /open_lab:\{cpu:1,qpu:1,storage:1\}, notebook:\{cpu:1,qpu:0,storage:1\}/);
+assert.match(core, /open_lab:\{cpu:1,qpu:1,storage:1\}, notebook:\{cpu:1,qpu:1,storage:1\}/);
 assert.match(core, /replaced\.forEach\(oldId/);
 assert.match(core, /normalize\(\) \{/);
 assert.match(core, /All enabled AI connectors failed/);
@@ -78,10 +78,35 @@ assert.match(ui, /Assign it to a tool later using the selector on its connector 
 assert.match(core, /mistral: \{ label: 'Mistral', url: 'https:\/\/api\.mistral\.ai\/v1\/chat\/completions'/);
 assert.match(core, /openai: \{ label: 'OpenAI', url: 'https:\/\/api\.openai\.com\/v1\/chat\/completions'/);
 assert.match(core, /openrouter: \{ label: 'OpenRouter', url: 'https:\/\/openrouter\.ai\/api\/v1\/chat\/completions'/);
+assert.doesNotMatch(core, /huggingface:\s*\{\s*label:\s*'Hugging Face'/, 'Hugging Face CPU must not be registered as an AI provider');
+assert.match(core, /isQcolMotor/);
+assert.ok(core.includes("const requestedPath = String(path || '').trim();"));
+assert.ok(core.includes("host === 'francilaffita1027-qcol-motor.hf.space'"));
+assert.ok(core.includes("? '/health' : requestedPath"),
+  'The QCOL Motor CPU health probe /qcol/health must be normalized to its actual /health route');
+assert.match(core, /path: isQcolMotor \? 'health' : ''/);
+assert.match(ui, /bHFCPUPreset/);
+assert.match(ui, /https:\/\/francilaffita1027-qcol-motor\.hf\.space/);
+assert.match(ui, /option value="classical"/);
+assert.match(ui, /migrateQcolMotorCPUConnector/);
+assert.match(ui, /r\.ext\.auth='bearer'/);
+assert.doesNotMatch(ui, /Inference Providers|Hugging Face Hub Preset|whoami-v2/);
 assert.match(ui, /option value="mistral"/);
 assert.match(ui, /option value="openai"/);
 assert.match(ui, /option value="openrouter"/);
 assert.match(core, /All compatible external APIs failed/);
+assert.match(core, /r\.status >= 200 && r\.status < 400/,
+  'A connector test must not mark HTTP 404 as a healthy endpoint');
+assert.match(core, /endpoint_not_found/,
+  'Connector test must distinguish an unknown route from a reachable healthy endpoint');
+assert.match(core, /isNoiseLabMisassigned[\s\S]*QCOL Noise Lab is a noise-simulation API, not the classical CPU execution motor/,
+  'The Noise Lab service must not be mistaken for the CPU execution motor');
+assert.match(core, /wrongService[\s\S]*QCOL Noise Lab is not a CPU motor/,
+  'Notebook CPU diagnostics must identify the Noise Lab/CPU service mismatch');
+assert.match(core, /x\.status === 404 \? ' at ' \+ x\.path[\s\S]*?verify the connector base URL and API route/,
+  'CPU connector 404 diagnostics must identify the missing API path');
+assert.match(core, /No connector was changed automatically/,
+  'A failed external connector must not silently switch to Founder or another provider');
 assert.match(core, /reservation\.commit\(\)/);
 assert.match(core, /reservation\.release\(\)/);
 assert.match(index, /function aiNexusRecs\(tool\)/);
@@ -116,4 +141,28 @@ assert.match(sql, /security definer/i);
 assert.match(sql, /set search_path = ''/);
 assert.match(sql, /enable row level security/i);
 assert.doesNotMatch(workflow, /quolab-nexus-library\.html/);
+
+const shellBuild = read('index.html').match(/const NEXUS_BUILD = '([^']+)'/);
+assert.ok(shellBuild, 'index.html must declare the active shell build');
+const sharedBuild = shellBuild[1];
+for (const page of [
+  'index.html',
+  'quolab-nexus-projects.html',
+  'quolab-nexus-architect.html',
+  'quolab-nexus-quantum-notebook.html',
+  'quolab-nexus-connectors.html',
+  'quolab-nexus-account.html',
+  'quolab-nexus-founder.html',
+  'quolab-nexus-help.html',
+  'quolab-nexus-quantum-puzzle.html',
+  'quolab-nexus-app-studio.html',
+]) {
+  const html = read(page);
+  assert.ok(html.includes(sharedBuild), page + ' must use the unified shared runtime build');
+  assert.doesNotMatch(html, /quolab-nexus-(?:core|connectors-core|tool-connector)\.js\?v=[^'"]*(?:gate-import-projects-cachefix|hf-hub-account|notebook-edit-route-fix)/,
+    page + ' must not load a stale shared runtime generation');
+}
+assert.doesNotMatch(read('quolab-nexus-quantum-notebook.html'), /brokerfix=/,
+  'Quantum Notebook must use the same tool connector asset version as other modules');
+
 console.log('QuOLab Nexus connectors checks passed.');

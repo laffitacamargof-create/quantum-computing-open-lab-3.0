@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="quolab-nexus-core.js?v=20261121-routing-broker-2"></script>
-<script src="quolab-nexus-connectors-core.js?v=20261121-routing-broker-2"></script>
-<script src="quolab-nexus-tool-connector.js?v=20261121-routing-broker-2"></script>
+    <script>
+window.window.window.NEXUS_MODULE_BUILD = '20261205-circuit-source-hidden-1';
+document.write('<script src="quolab-nexus-core.js?v='+window.NEXUS_MODULE_BUILD+'"><\/script>');
+document.write('<script src="quolab-nexus-connectors-core.js?v='+window.NEXUS_MODULE_BUILD+'"><\/script>');
+document.write('<script src="quolab-nexus-tool-connector.js?v='+window.NEXUS_MODULE_BUILD+'"><\/script>');
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>QuOLab Nexus — Quantum App Studio</title>
@@ -239,8 +242,30 @@
             margin-left: 0.5rem;
         }
     </style>
-<link rel="stylesheet" href="quolab-nexus-quantum-theme.css?v=3.0.0-rebuild1">
-<link rel="stylesheet" href="quolab-nexus-rebuild.css?v=3.0.0">
+<script>document.write('<script defer src="quolab-nexus-keyboard.js?v='+encodeURIComponent(window.NEXUS_MODULE_BUILD || new URLSearchParams(location.search).get('v') || 'dev')+'"><\/script>');</script>
+<script>
+/* NEXUS_BUILD_SYNC: every embedded tool reports its shell build before initialization. */
+(function nexusBuildHandshake(){
+  const host = window.parent !== window ? window.parent : window.opener;
+  if (!host) return;
+  const params = new URLSearchParams(location.search);
+  const build = params.get('v') || window.NEXUS_MODULE_BUILD || '';
+  const module = location.pathname.split('/').pop() || 'quolab-module';
+  try { host.postMessage({ type:'NEXUS_MODULE_BUILD', build, module }, location.origin); } catch (_) {}
+  window.addEventListener('message', function onNexusBuildMessage(event) {
+    if (event.source !== host || event.origin !== location.origin) return;
+    const data = event.data || {};
+    if (data.type === 'NEXUS_BUILD_OK') {
+      window.removeEventListener('message', onNexusBuildMessage);
+    } else if (data.type === 'NEXUS_BUILD_MISMATCH') {
+      const url = new URL(location.href);
+      url.searchParams.set('v', String(data.build || build));
+      url.searchParams.set('cb', String(Date.now()));
+      location.replace(url.href);
+    }
+  });
+})();
+</script>
 </head>
 <body>
 <div class="notif" id="notif"></div>
@@ -558,7 +583,7 @@
         if (data.type === 'QCOL_REQUEST_COMPILE') {
             const { requestId, appId, appName, pythonCode, htmlCode, serverUrl } = data;
             try {
-                const finalServerUrl = serverUrl || localStorage.getItem('qcol_colab_url') || '';
+                const finalServerUrl = serverUrl || (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || '';
                 
                 const bridge = `
                 <script>
@@ -686,7 +711,7 @@
         const modal = document.getElementById('preview-modal');
         if (!iframe || !modal) { notify('Preview interface is unavailable'); return; }
         try {
-            const { srcdoc } = await buildAppBlob(app.pythonCode || '', app.htmlCode || '', app.serverUrl || localStorage.getItem('qcol_colab_url') || '', nexusRouteFrom(app));
+            const { srcdoc } = await buildAppBlob(app.pythonCode || '', app.htmlCode || '', app.serverUrl || (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || '', nexusRouteFrom(app));
             iframe.removeAttribute('src');
             iframe.srcdoc = srcdoc;
             modal.classList.add('open');
@@ -864,7 +889,7 @@
                     tags: '',
                     pythonCode: proj.pythonCode || '',
                     htmlCode: proj.htmlCode || '',
-                    serverUrl: proj.serverUrl || localStorage.getItem('qcol_colab_url') || '',
+                    serverUrl: proj.serverUrl || (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || '',
                     duration: 8
                 }
             };
@@ -889,7 +914,7 @@
                         tags: '',
                         pythonCode: proj.pythonCode || '',
                         htmlCode: proj.htmlCode || '',
-                        serverUrl: proj.serverUrl || localStorage.getItem('qcol_colab_url') || '',
+                        serverUrl: proj.serverUrl || (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || '',
                         duration: 8
                     }).then(() => {
                         notify(`☁️ App "${proj.name}" enviada a la nube (pendiente)`);
@@ -916,7 +941,7 @@
                     name: proj.name,
                     pythonCode: proj.pythonCode,
                     htmlCode: proj.htmlCode,
-                    serverUrl: proj.serverUrl || localStorage.getItem('qcol_colab_url') || '',
+                    serverUrl: proj.serverUrl || (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || '',
                     createdAt: proj.createdAt
                 }
             };
@@ -1095,7 +1120,7 @@
     });
 
     async function buildAppBlob(pythonCode, htmlCode, serverUrl, nexusRoute) {
-        const connectorUrl = new URL('quolab-nexus-tool-connector.js?v=20261121-routing-broker-2', location.href).href;
+        const connectorUrl = new URL('quolab-nexus-tool-connector.js?v=' + encodeURIComponent(window.NEXUS_MODULE_BUILD || new URLSearchParams(location.search).get('v') || ''), location.href).href;
         const bridge = `
         <script>window.__QUOLAB_NEXUS_TOOL='quantum-app-studio';<\/script>
         <script src="${connectorUrl}"><\/script>
@@ -1165,7 +1190,7 @@
             return;
         }
 
-        let serverToUse = proj.serverUrl || localStorage.getItem('qcol_colab_url') || '';
+        let serverToUse = proj.serverUrl || (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || '';
         
         const serverActive = serverToUse && await testBackendConnection(serverToUse);
         if (serverActive) {
@@ -1181,7 +1206,7 @@
     }
 
     async function runPreview() {
-        const serverUrl = localStorage.getItem('qcol_colab_url') || '';
+        const serverUrl = (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || '';
         const { srcdoc } = await buildAppBlob(
             document.getElementById('python-editor').value,
             document.getElementById('html-editor').value,
@@ -1239,7 +1264,7 @@
                 duration: reviewed.duration || 8,
                 pythonCode: document.getElementById('python-editor').value,
                 htmlCode: document.getElementById('html-editor').value,
-                serverUrl: localStorage.getItem('qcol_colab_url') || reviewed.serverUrl || '',
+                serverUrl: (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || reviewed.serverUrl || '',
                 nexusModule:selectedNexusRoute().module, nexusSlot:selectedNexusRoute().slot, nexusConnectorId:selectedNexusRoute().connector
             };
             pendingSaveDraft = draft;
@@ -1263,7 +1288,7 @@
                 tags: externalEditContext.tags || '', duration: externalEditContext.duration || 8,
                 pythonCode: document.getElementById('python-editor').value,
                 htmlCode: document.getElementById('html-editor').value,
-                serverUrl: localStorage.getItem('qcol_colab_url') || externalEditContext.serverUrl || '',
+                serverUrl: (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || externalEditContext.serverUrl || '',
                 nexusModule:selectedNexusRoute().module, nexusSlot:selectedNexusRoute().slot, nexusConnectorId:selectedNexusRoute().connector,
                 nexusModule:selectedNexusRoute().module, nexusSlot:selectedNexusRoute().slot, nexusConnectorId:selectedNexusRoute().connector
             };
@@ -1282,7 +1307,7 @@
         }
         const pyVal = document.getElementById('python-editor').value;
         const htmlVal = document.getElementById('html-editor').value;
-        const urlVal = localStorage.getItem('qcol_colab_url') || (projects.find(p => p.id === currentEditId)?.serverUrl || '');
+        const urlVal = (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '') || (projects.find(p => p.id === currentEditId)?.serverUrl || '');
         if (!nameVal) { notify('Enter a name'); return; }
 
         let idx = projects.findIndex(p => p.id === currentEditId);
@@ -1414,11 +1439,11 @@
             sendToParent({ type: 'QCOL_STUDIO_OPENED', version: '2.2', status: 'ready' });
             notify('Connected to Founder Panel (origin validated)', 1500);
             sendToParent({ type: 'QCOL_REQUEST_COMPILER_URL' });
-            const savedUrl = localStorage.getItem('qcol_colab_url');
+            const savedUrl = (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '');
             if (savedUrl && !receivedUrl) setServerUrl(savedUrl);
         }, 500);
     } else {
-        const savedUrl = localStorage.getItem('qcol_colab_url');
+        const savedUrl = (window.QuOLabNexusCore && window.QuOLabNexusCore.getEngineUrl ? window.QuOLabNexusCore.getEngineUrl() : '');
         if (savedUrl) setServerUrl(savedUrl);
     }
     

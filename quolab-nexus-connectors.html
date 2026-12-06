@@ -109,8 +109,31 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bl2)}
 @media(max-width:700px){main{padding:1rem 1rem 3rem}.two{grid-template-columns:1fr}header{padding:.6rem 1rem}.tag{display:none}}
 .tool-picker{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0}.ai .seg{grid-template-columns:repeat(2,1fr)}.ai .seg button.on[data-v="always"]{background:var(--pu)}.ai .seg button.on[data-v="off"]{background:var(--rd);color:#fff}.tool-picker button{border:1px solid var(--b2);background:transparent;color:var(--mu);border-radius:99px;padding:.28rem .55rem;font:.58rem var(--mono);cursor:pointer}.tool-picker button.on{border-color:var(--cy);color:var(--cy);background:rgba(0,255,221,.08)}
 </style>
-<link rel="stylesheet" href="quolab-nexus-quantum-theme.css?v=1.1.0">
-<link rel="stylesheet" href="quolab-nexus-rebuild.css?v=3.0.0">
+<script>window.window.window.NEXUS_MODULE_BUILD = '20261205-circuit-source-hidden-1';</script>
+<script>document.write('<script defer src="quolab-nexus-keyboard.js?v='+encodeURIComponent(window.NEXUS_MODULE_BUILD || new URLSearchParams(location.search).get('v') || 'dev')+'"><\/script>');</script>
+<script>
+/* NEXUS_BUILD_SYNC: every embedded tool reports its shell build before initialization. */
+(function nexusBuildHandshake(){
+  const host = window.parent !== window ? window.parent : window.opener;
+  if (!host) return;
+  const params = new URLSearchParams(location.search);
+  const build = params.get('v') || window.NEXUS_MODULE_BUILD || '';
+  const module = location.pathname.split('/').pop() || 'quolab-module';
+  try { host.postMessage({ type:'NEXUS_MODULE_BUILD', build, module }, location.origin); } catch (_) {}
+  window.addEventListener('message', function onNexusBuildMessage(event) {
+    if (event.source !== host || event.origin !== location.origin) return;
+    const data = event.data || {};
+    if (data.type === 'NEXUS_BUILD_OK') {
+      window.removeEventListener('message', onNexusBuildMessage);
+    } else if (data.type === 'NEXUS_BUILD_MISMATCH') {
+      const url = new URL(location.href);
+      url.searchParams.set('v', String(data.build || build));
+      url.searchParams.set('cb', String(Date.now()));
+      location.replace(url.href);
+    }
+  });
+})();
+</script>
 </head>
 <body>
 <header>
@@ -121,6 +144,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bl2)}
 </header>
 <main>
   <p class="intro">Manage AI, hardware, storage APIs and local connectors. Only one AI API can be active for QNexusAi, and only one external API can be assigned to each tool outside Quantum Puzzle. Different connector types can coexist; Quantum Puzzle keeps its own multi-connector routing. Secrets remain encrypted in this browser vault.</p>
+  <section id="routeWarnings" aria-live="polite" style="display:none;margin:1rem 0;padding:.9rem 1rem;border:1px solid rgba(255,68,102,.45);background:rgba(255,68,102,.06);border-radius:9px">
+    <strong style="display:block;color:var(--rd);font-family:var(--orb);font-size:.62rem;letter-spacing:.1em;margin-bottom:.55rem">NEXUS ROUTING NEEDS ATTENTION</strong>
+    <div id="routeWarningsList" style="display:grid;gap:.65rem"></div>
+  </section>
 
   <div class="sec"><h2 style="color:var(--pu)">◉ API · AI</h2><span class="n" id="n-ai">0</span><span class="line"></span></div>
   <div class="grid" id="g-ai"></div>
@@ -152,16 +179,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bl2)}
     <p class="note">You only need a key. Give it a name and choose how it is used.</p>
     <div class="two"><div><label>CONNECTOR NAME</label><input id="ai-name" placeholder="My assistant"></div>
       <div><label>PROVIDER</label><select id="ai-provider"><option value="deepseek">DeepSeek</option><option value="groq">Groq</option><option value="cerebras">Cerebras</option><option value="mistral">Mistral</option><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="other">Other (compatible URL)</option></select></div></div>
-    <div><label>MODEL</label><input id="ai-model" placeholder="Provider default model"></div><div><label>COMPATIBLE API URL (Other only)</label><input id="ai-url" placeholder="https://api.provider.com/v1/chat/completions"></div><div><label>API KEY</label><input id="ai-key" type="password" autocomplete="new-password" placeholder="Encrypted before saving"></div>
+    <div><label>MODEL</label><input id="ai-model" placeholder="Provider default model"></div><div><label>COMPATIBLE API URL (Other only)</label><input id="ai-url" placeholder="https://api.provider.com/v1/chat/completions"></div><div><label>API KEY / ACCESS TOKEN</label><input id="ai-key" type="password" autocomplete="new-password" placeholder="Encrypted before saving"><small class="note" id="ai-key-help">For hosted AI providers, enter that provider’s API key.</small></div>
     
     <div><label>USAGE</label><div class="seg" data-u><button class="on" data-v="always">ALWAYS</button><button data-v="off">OFF</button></div></div>
   </div>
 
   <div class="pane" id="p-ext">
-    <p class="note">Services you subscribe to: cloud quantum hardware, remote classical hardware or other APIs. Their credentials are stored encrypted on this device.</p>
+    <p class="note">Services you subscribe to: cloud quantum hardware, remote classical hardware or other APIs. Hugging Face Spaces used as CPU engines belong here as Remote classical hardware (CPU). Their access tokens are stored encrypted on this device.</p>
     <div class="two"><div><label>CONNECTOR NAME</label><input id="ext-name" placeholder="My API connection"></div>
       <div><label>CATEGORY</label><select id="ext-category"><option value="quantum">Quantum hardware (QPU, cloud)</option><option value="classical">Remote classical hardware (CPU)</option><option value="storage">Storage (GitHub, Google Drive, other cloud)</option></select></div></div>
-    <div><label for="ext-url">BASE URL (HTTPS SERVICE ADDRESS)</label><input id="ext-url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="url" placeholder="https://api.provider.com/v1" aria-describedby="ext-url-help"><small class="note" id="ext-url-help">Enter the full service address, not its name or API key. Example: https://api.provider.com/v1. A domain entered without https:// will be normalized automatically.</small></div><div><label>TRANSPORT</label><select id="ext-via"><option value="auto">Direct, bridge fallback for safe reads</option><option value="bridge">Always through local bridge</option></select></div>
+    <div><label for="ext-url">BASE URL (HTTPS SERVICE ADDRESS)</label><button class="btn" type="button" id="bHFCPUPreset">USE HUGGING FACE CPU PRESET</button><input id="ext-url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="url" placeholder="https://api.provider.com/v1" aria-describedby="ext-url-help"><small class="note" id="ext-url-help">Enter the full service address, not its name or API key. Example: https://api.provider.com/v1. A domain entered without https:// will be normalized automatically.</small></div><div><label>TRANSPORT</label><select id="ext-via"><option value="auto">Direct, bridge fallback for safe reads</option><option value="bridge">Always through local bridge</option></select></div>
     <div class="two"><div><label>AUTHENTICATION</label><select id="ext-auth"><option value="apikey">API key</option><option value="bearer">Bearer token</option><option value="basic">Username and password</option></select></div>
       <div id="ext-secret-wrap"><label id="ext-secret-label">API KEY</label><input id="ext-secret" type="password" autocomplete="new-password" placeholder="API key"></div></div>
         <div class="two" id="ext-basic-wrap" hidden><div><label>USERNAME / ACCOUNT</label><input id="ext-user" autocomplete="username" placeholder="Account or username"></div><div><label>PASSWORD</label><input id="ext-pass" type="password" autocomplete="current-password" placeholder="Password"></div></div>
@@ -187,8 +214,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bl2)}
 
 <div class="ov" id="bridgeOv"><div class="win" style="max-width:520px"><div class="wh"><h3>LOCAL BRIDGE PAIRING</h3><div style="flex:1"></div><button class="x" id="bridgeX">×</button></div><div class="pane show"><p class="note">The bridge listens only on 127.0.0.1. Start it on the computer that owns the local connector, then enter its pairing code.</p><label>BRIDGE URL</label><input id="brUrl" value="http://127.0.0.1:8765"><label>PAIRING CODE</label><input id="brTok" type="password" autocomplete="off"><div class="wf"><button class="btn" id="brGo">PAIR BRIDGE</button><button class="btn" id="brClose">CLOSE</button></div></div></div></div><div class="ov" id="pendingOv"><div class="win"><div class="wh"><h3>CONNECTOR APPROVAL QUEUE</h3><div style="flex:1"></div><button class="x" id="pendingX">×</button></div><div class="pane show"><div id="pendList"></div></div></div></div><div id="toast" style="position:fixed;right:1rem;bottom:1rem;z-index:100;color:var(--tx);background:var(--s2);border:1px solid var(--b2);padding:.7rem 1rem;border-radius:8px;display:none;max-width:min(420px,90vw);font-family:var(--mono);font-size:.68rem">
 </div>
-<script src="quolab-nexus-core.js"></script>
-<script src="quolab-nexus-connectors-core.js?v=20261121-notebook-qpu-routing-1"></script>
+<script>
+document.write('<script src="quolab-nexus-core.js?v='+window.NEXUS_MODULE_BUILD+'"><\/script>');
+document.write('<script src="quolab-nexus-connectors-core.js?v='+window.NEXUS_MODULE_BUILD+'"><\/script>');
+document.write('<script src="quolab-nexus-tool-connector.js?v='+window.NEXUS_MODULE_BUILD+'"><\/script>');
+</script>
 <script>
 (function(){
 'use strict';
@@ -240,7 +270,7 @@ function normalizeExternalBaseUrl(value){
 function normalizeExclusiveState(){const all=S.all();const ai=all.filter(r=>r.kind==='ai').sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));let keptAI=false;ai.forEach(r=>{if(!Array.isArray(r.tools)||r.tools.length!==1||r.tools[0]!=='chat')S.patch(r.id,x=>{x.tools=['chat'];});if(r.usage!=='off'){if(keptAI)S.patch(r.id,x=>{x.usage='off';});else keptAI=true;}});all.filter(r=>r.kind==='ext'||r.kind==='loc').forEach(r=>{const next=Array.from(new Set((r.tools||[]).filter(tool=>tool!=='chat'&&Object.prototype.hasOwnProperty.call(names,tool))));if(next.length!==(r.tools||[]).length)S.patch(r.id,x=>{x.tools=next;});});all.filter(r=>r.kind==='ext'&&r.ext&&r.ext.category==='other').forEach(r=>S.patch(r.id,x=>{x.tools=[];x.usage='off';}));all.filter(r=>r.kind==='ext'&&r.ext&&r.ext.category!=='other').forEach(r=>(r.tools||[]).slice().forEach(tool=>{const kind=({classical:'cpu',quantum:'qpu',storage:'storage'})[r.ext.category],mod=({open_lab:'architect',notebook:'architect-pro',apps:'quantum-puzzle',app_studio:'quantum-app-studio'})[tool];if(!kind||!mod)return;const v=NC.Assignments.get(mod,kind),ids=v==='founder'?[]:(Array.isArray(v)?v:[v]),max=NC.SLOT_RULES[tool]&&NC.SLOT_RULES[tool][kind];if(ids.includes(r.id))return;if(ids.length<(max===undefined?0:max)){try{NC.Assignments.bind(r.id,tool,kind);}catch(_){}}else{S.patch(r.id,x=>{x.tools=(x.tools||[]).filter(t=>t!==tool);if(!x.tools.length)x.usage='off';});toast('A legacy connector exceeded a slot limit; the oldest assignment was kept.',true);}}));}
 function validToolsFor(r){const c=r.ext&&r.ext.category;return Object.keys(names).filter(k=>k!=='chat'&&(c==='classical'?true:c==='quantum'?['open_lab','notebook','apps','app_studio'].includes(k):c==='storage'?['open_lab','notebook','app_studio'].includes(k):false));}
 function toolPicker(r){return '<div class="tool-picker" aria-label="Select connected tools">'+validToolsFor(r).map(k=>'<button type="button" data-card-tool="'+k+'" class="'+((r.tools||[]).includes(k)?'on':'')+'" aria-pressed="'+((r.tools||[]).includes(k))+'">'+esc(names[k])+'</button>').join('')+'</div>';}
-function setCardTool(id,tool,enabled){const current=S.get(id);if(!current||current.kind!=='ext'||tool==='chat')return;const records=S.all(),assignments=NC.Assignments.all();try{if(enabled){if(tool!=='apps')records.filter(r=>r.id!==id&&r.kind==='ext'&&(r.tools||[]).includes(tool)).forEach(other=>NC.Assignments.unbind(other.id,tool));if(current.usage==='off')S.patch(id,r=>{r.usage='always';});NC.Assignments.bind(id,tool,({classical:'cpu',quantum:'qpu',storage:'storage'})[current.ext.category]);}else NC.Assignments.unbind(id,tool);render();toast(enabled?'Connector assigned to '+names[tool]+'.':'Connector removed from '+names[tool]+'.');}catch(e){records.forEach(r=>S.upsert(r));Object.entries(assignments||{}).forEach(([mod,slots])=>Object.entries(slots||{}).forEach(([kind,value])=>{try{NC.Assignments.set(mod,kind,value);}catch(_){}}));fail(e);render();}}
+function setCardTool(id,tool,enabled){const current=S.get(id);if(!current||current.kind!=='ext'||tool==='chat')return;const records=S.all(),assignments=NC.Assignments.all();try{if(enabled){if(tool!=='apps')records.filter(r=>r.id!==id&&r.kind==='ext'&&r.ext&&current.ext&&r.ext.category===current.ext.category&&(r.tools||[]).includes(tool)).forEach(other=>NC.Assignments.unbind(other.id,tool));if(current.usage==='off')S.patch(id,r=>{r.usage='always';});NC.Assignments.bind(id,tool,({classical:'cpu',quantum:'qpu',storage:'storage'})[current.ext.category]);}else NC.Assignments.unbind(id,tool);render();toast(enabled?'Connector assigned to '+names[tool]+'.':'Connector removed from '+names[tool]+'.');}catch(e){records.forEach(r=>S.upsert(r));Object.entries(assignments||{}).forEach(([mod,slots])=>Object.entries(slots||{}).forEach(([kind,value])=>{try{NC.Assignments.set(mod,kind,value);}catch(_){}}));fail(e);render();}}
 function useValue(p){const b=document.querySelector('#'+p+' [data-u] .on');return b?(b.dataset.v||['once','always','off'][Array.from(b.parentElement.children).indexOf(b)]):'always';}
 function useSet(p,v){document.querySelectorAll('#'+p+' [data-u] button').forEach((b,i)=>b.classList.toggle('on',['once','always','off'][i]===v));}
 function useBar(r,showOff){const connected=Array.isArray(r.tools)&&r.tools.length>0;const states=showOff?['always','off']:(connected?['once','always']:['once','always','off']);return '<div class="seg" data-id="'+esc(r.id)+'" data-kind="'+esc(r.kind)+'">'+states.map(v=>'<button type="button" data-v="'+v+'" aria-pressed="'+(r.usage===v)+'" class="'+(r.usage===v?'on':'')+'">'+(showOff?(v==='always'?'ON':'OFF'):v.toUpperCase())+'</button>').join('')+'</div>'; }
@@ -258,8 +288,10 @@ function useSet(id,v){document.querySelectorAll('#'+id+' [data-u] button').forEa
 function updateSaveState(){const k=document.querySelector('.tab.on').dataset.t;$('bS').disabled=k==='loc'&&!NC.Analyze.python($('pyCode').value).ok;}
 function openDialog(k){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===k));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('show',x.id==='p-'+k));$('ov').classList.add('show');updateSaveState();}
 function closeDialog(){$('ov').classList.remove('show');editing=null;resetForm();}
+function applyHuggingFaceCPUPreset(){ $('ext-name').value='Hugging Face CPU · QCOL Motor';$('ext-category').value='classical';$('ext-url').value='https://francilaffita1027-qcol-motor.hf.space';$('ext-auth').value='bearer';$('ext-via').value='auto';$('ext-secret').placeholder='hf_… User Access Token';$('ext-secret-label').textContent='HUGGING FACE ACCESS TOKEN';syncExternalAuth();$('ext-secret-label').textContent='HUGGING FACE ACCESS TOKEN';$('ext-secret').placeholder='hf_… User Access Token';toast('Hugging Face CPU preset loaded. The existing saved token will be preserved when editing the connector.');}
+function syncAIProvider(){$('ai-key-help').textContent='For hosted AI providers, enter that provider’s API key. Credentials are encrypted before being saved on this device.';$('ai-key').placeholder='Encrypted before saving';$('ai-model').placeholder='Provider default model';}
 function syncExternalAuth(){const basic=$('ext-auth').value==='basic';$('ext-basic-wrap').hidden=!basic;$('ext-secret-wrap').hidden=basic;$('ext-secret-label').textContent=$('ext-auth').value==='bearer'?'BEARER TOKEN':'API KEY';$('ext-secret').placeholder=$('ext-auth').value==='bearer'?'Bearer token':'API key';}
-function edit(r){resetForm();editing=r;openDialog(r.kind);if(r.kind==='ai'){$('ai-name').value=r.name;$('ai-provider').value=r.ai.provider;$('ai-model').value=r.ai.model||'';$('ai-url').value=r.ai.baseUrl||'';$('ai-key').placeholder='•••• (sin cambios)';}else if(r.kind==='ext'){$('ext-name').value=r.name;$('ext-category').value=r.ext.category;$('ext-url').value=r.ext.baseUrl;$('ext-auth').value=r.ext.auth;$('ext-via').value=r.ext.via||'auto';$('ext-user').value='';$('ext-pass').value='';$('ext-secret').placeholder='•••• (sin cambios)';syncExternalAuth();}else{$('loc-name').value=r.name;$('loc-version').value=r.loc.version||'0.1.0';$('loc-desc').value=r.loc.description||'';$('loc-ui').value=r.loc.ui||'';$('loc-web').value=r.loc.web||'';$('pyCode').value=r.loc.py||'';analyze();}useSet(r.kind==='ai'?'p-ai':'p-ext',r.usage||'always');}
+function edit(r){resetForm();editing=r;openDialog(r.kind);if(r.kind==='ai'){$('ai-name').value=r.name;$('ai-provider').value=r.ai.provider;$('ai-model').value=r.ai.model||'';syncAIProvider();$('ai-url').value=r.ai.baseUrl||'';$('ai-key').placeholder='•••• (sin cambios)';}else if(r.kind==='ext'){$('ext-name').value=r.name;$('ext-category').value=r.ext.category;$('ext-url').value=r.ext.baseUrl;$('ext-auth').value=r.ext.auth;$('ext-via').value=r.ext.via||'auto';$('ext-user').value='';$('ext-pass').value='';$('ext-secret').placeholder='•••• (sin cambios)';syncExternalAuth();}else{$('loc-name').value=r.name;$('loc-version').value=r.loc.version||'0.1.0';$('loc-desc').value=r.loc.description||'';$('loc-ui').value=r.loc.ui||'';$('loc-web').value=r.loc.web||'';$('pyCode').value=r.loc.py||'';analyze();}useSet(r.kind==='ai'?'p-ai':'p-ext',r.usage||'always');}
 function analyze(){const a=NC.Analyze.python($('pyCode').value),ks=Object.keys(a.tools||{});$('detect').innerHTML=ks.length?ks.map(k=>'<div class="ln"><span class="tn">'+esc(k)+'</span>'+a.tools[k].map(p=>'<span class="chip k">'+esc(p)+'</span>').join('')+'</div>').join(''):'<div class="ln">No tool declared yet</div>';$('vmsg').className='vmsg '+(a.ok?'ok':'bad');$('vmsg').textContent=a.ok?'✓ '+ks.length+' tools · preview (regex); final validation uses bridge AST':'✗ '+(a.errors||['Invalid code']).join(' · ');updateSaveState();}
 async function save(){
 const k=document.querySelector('.tab.on').dataset.t,ts=k==='ai'?['chat']:(editing?(editing.tools||[]).filter(t=>t!=='chat'):[]);let r;
@@ -276,15 +308,52 @@ async function share(id){const r=S.get(id);if(!(await NC.Community.init()))throw
 async function installCommunity(id){const x=published.find(y=>y.id===id);if(!x)throw Error('Community connector not found');if(bridge.state!=='ok'){openBridge();throw Error('Pair the local bridge first');}if(!(await NC.Community.verify(x)))throw Error('Checksum mismatch');const a=await NC.Bridge.post('/analyze',{code:x.py,mode:'community'});if(!a||!Array.isArray(a.errors)||a.errors.length)throw Error((a&&a.errors||['Authoritative bridge AST validation failed']).join(' · '));let r=S.all().find(y=>y.kind==='loc'&&y.loc.catalogId===id);if(!r){r=NC.Make.loc({name:x.name,version:x.version,description:x.description,ui:x.ui,web:x.web,py:x.py,loc:{origin:'community',catalogId:id,author:x.author}});S.upsert(r);}await NC.Installer.install(r.id);render();}
 async function refreshBridge(){bridge=await NC.Bridge.status();$('bBridge').textContent=bridge.state==='ok'?'BRIDGE · CONNECTED':bridge.state==='unpaired'?'BRIDGE · PAIR IT':'BRIDGE · OFFLINE';if($('brState')){$('brState').className='vmsg '+(bridge.state==='ok'?'ok':'bad');$('brState').textContent=bridge.state==='ok'?'✓ Connected and paired':bridge.state==='unpaired'?'Bridge found; enter pairing code':'Bridge is not responding on this device';}if($('brInfo'))$('brInfo').textContent=bridge.info?(bridge.info.platform+' · Python '+bridge.info.python):'';}
 function openBridge(){const c=NC.Bridge.cfg();$('brUrl').value=c.url;$('brTok').value=c.token||'';$('bridgeOv').classList.add('show');refreshBridge();}
+
+const ROUTE_TOOLS={open_lab:{module:'architect',name:'Quantum Open Lab',slots:['cpu','qpu','storage']},notebook:{module:'architect-pro',name:'Quantum Notebook',slots:['cpu','qpu','storage']},apps:{module:'quantum-puzzle',name:'Quantum Puzzle',slots:['cpu','qpu']},app_studio:{module:'quantum-app-studio',name:'Quantum App Studio',slots:['cpu','qpu','storage']}};
+function founderOptInKey(moduleId,kind){return 'nexus_founder_fallback_v1:'+moduleId+':'+kind;}
+function founderAllowedHere(m,k){try{return localStorage.getItem(founderOptInKey(m,k))!=='0';}catch(_){return true;}}
+async function renderRouteWarnings(){
+ const host=$('routeWarnings'),list=$('routeWarningsList');if(!host||!list)return;
+ const warnings=[];
+ for(const [tool,cfg] of Object.entries(ROUTE_TOOLS)){
+  for(const kind of cfg.slots){
+   const assigned=NC.Assignments.get(cfg.module,kind);
+   if(assigned==='founder'){
+    if(!founderAllowedHere(cfg.module,kind))warnings.push({tool,cfg,kind,reason:'No connector is assigned. Founder routing is disabled until you authorize it explicitly.'});
+    continue;
+   }
+   const status=await NC.validateAssignedRoute(cfg.module,kind,tool);
+   if(status.source==='unavailable')warnings.push({tool,cfg,kind,reason:status.reason||'The assigned connector is unavailable.'});
+  }
+ }
+ list.innerHTML=warnings.map(w=>'<div style="display:flex;gap:.65rem;align-items:flex-start;flex-wrap:wrap;border-top:1px solid var(--b);padding-top:.6rem"><div style="flex:1;min-width:220px"><div style="font-family:var(--mono);font-size:.67rem;color:var(--tx)">'+esc(w.cfg.name)+' · '+esc(w.kind.toUpperCase())+'</div><div style="font-size:.72rem;color:var(--mu);margin-top:.2rem">'+esc(w.reason)+'</div></div><button class="btn" data-route-action="reassign" data-module="'+esc(w.cfg.module)+'" data-kind="'+esc(w.kind)+'">REASSIGN</button><button class="btn" data-route-action="founder" data-module="'+esc(w.cfg.module)+'" data-kind="'+esc(w.kind)+'">RETURN TO FOUNDER</button></div>').join('');
+ host.style.display=warnings.length?'block':'none';
+}
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-route-action]');if(!button)return;
+ const moduleId=button.dataset.module,kind=button.dataset.kind,action=button.dataset.routeAction;
+ if(action==='reassign'){
+  localStorage.setItem(founderOptInKey(moduleId,kind),'0');
+  $('g-ext')?.scrollIntoView({behavior:'smooth',block:'start'});
+  toast('Choose an enabled connector card and assign it to the requested tool. No Founder fallback was enabled.');
+ }else if(action==='founder'){
+  const approved=confirm('Authorize the Founder-configured service for this tool and slot? This is an explicit routing choice; no external connector will be changed.');
+  if(!approved)return;
+  NC.Assignments.set(moduleId,kind,'founder');
+  localStorage.setItem(founderOptInKey(moduleId,kind),'1');
+  toast('Founder route explicitly authorized for this tool and slot.');
+  await renderRouteWarnings();
+ }
+});
 document.addEventListener('click',async e=>{
-const seg=e.target.closest('.seg button');if(seg){const id=seg.parentElement.dataset.id,record=id&&S.get(id),next=seg.dataset.v;if(!record)return;const snapshot=S.all(),assignments=NC.Assignments.all();try{if(record.kind==='ai')NC.ai.setActive(id,next==='always');if(record.kind==='ext'&&next!=='off')(record.tools||[]).filter(tool=>tool!=='apps').forEach(tool=>snapshot.filter(r=>r.kind==='ext'&&r.id!==id&&(r.tools||[]).includes(tool)).forEach(other=>NC.Assignments.unbind(other.id,tool)));if(record.kind!=='ai')S.patch(id,r=>{r.usage=next;if(next!=='off')delete r.usedAt;});if(record.kind==='ai'&&next==='always'&&!NC.ai.list('chat').some(x=>x.id===id))throw Error('AI API was not registered as active for QNexusAi.');render();toast(record.kind==='ai'?(next==='always'?'AI API activated for QNexusAi.':'AI API deactivated.'):'Connector usage updated.');}catch(err){snapshot.forEach(r=>S.upsert(r));Object.entries(assignments||{}).forEach(([mod,slots])=>Object.entries(slots||{}).forEach(([kind,value])=>{try{NC.Assignments.set(mod,kind,value);}catch(_){}}));fail(err);render();}return;}
+const seg=e.target.closest('.seg button');if(seg){const id=seg.parentElement.dataset.id,record=id&&S.get(id),next=seg.dataset.v;if(!record)return;const snapshot=S.all(),assignments=NC.Assignments.all();try{if(record.kind==='ai')NC.ai.setActive(id,next==='always');if(record.kind==='ext'&&next!=='off')(record.tools||[]).filter(tool=>tool!=='apps').forEach(tool=>snapshot.filter(r=>r.kind==='ext'&&r.id!==id&&r.ext&&record.ext&&r.ext.category===record.ext.category&&(r.tools||[]).includes(tool)).forEach(other=>NC.Assignments.unbind(other.id,tool)));if(record.kind!=='ai')S.patch(id,r=>{r.usage=next;if(next!=='off')delete r.usedAt;});if(record.kind==='ai'&&next==='always'&&!NC.ai.list('chat').some(x=>x.id===id))throw Error('AI API was not registered as active for QNexusAi.');render();toast(record.kind==='ai'?(next==='always'?'AI API activated for QNexusAi.':'AI API deactivated.'):'Connector usage updated.');}catch(err){snapshot.forEach(r=>S.upsert(r));Object.entries(assignments||{}).forEach(([mod,slots])=>Object.entries(slots||{}).forEach(([kind,value])=>{try{NC.Assignments.set(mod,kind,value);}catch(_){}}));fail(err);render();}return;}
  const cardTool=e.target.closest('[data-card-tool]');if(cardTool){const card=cardTool.closest('[data-id]');if(card)setCardTool(card.dataset.id,cardTool.dataset.cardTool,!cardTool.classList.contains('on'));return;}
  const rv=e.target.closest('[data-review]');if(rv){try{await review(rv.closest('[data-pending]').dataset.pending,rv.dataset.review);}catch(err){fail(err);}return;}
  const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('[data-id]'),id=b.dataset.id||(card&&card.dataset.id)||(b.closest('[data-community]')&&b.closest('[data-community]').dataset.community);
- try{if(b.dataset.a==='test'){const r=S.get(id);const x=r.kind==='ai'?await NC.ai.test(id):await NC.ext.test(id);toast('Connection responded in '+x.ms+' ms');}else if(b.dataset.a==='edit')edit(S.get(id));else if(b.dataset.a==='del'){if(confirm('Delete connector from this device?')){const r=S.get(id);if(r.kind==='loc'&&r.loc.installed)await NC.Installer.uninstall(id);S.remove(id);render();}}else if(b.dataset.a==='install'){if(bridge.state!=='ok'){openBridge();throw Error('Start and pair the local bridge first');}await NC.Installer.install(id);render();}else if(b.dataset.a==='uninstall'){await NC.Installer.uninstall(id);render();}else if(b.dataset.a==='share')await share(id);else if(b.dataset.a==='install-community')await installCommunity(id);else if(b.dataset.a==='open')toast('Installed connector is available to assigned tools.');}catch(err){fail(err);}
+ try{if(b.dataset.a==='test'){const r=S.get(id);const x=r.kind==='ai'?await NC.ai.test(id):await NC.ext.test(id);if(!x.ok)throw Error('Connector test failed (HTTP '+x.status+'). Check the token, permissions and service URL.');toast((x.account?'Hugging Face account verified: '+x.account+'. ':'Connection responded in ')+x.ms+' ms');}else if(b.dataset.a==='edit')edit(S.get(id));else if(b.dataset.a==='del'){if(confirm('Delete connector from this device?')){const r=S.get(id);if(r.kind==='loc'&&r.loc.installed)await NC.Installer.uninstall(id);S.remove(id);render();}}else if(b.dataset.a==='install'){if(bridge.state!=='ok'){openBridge();throw Error('Start and pair the local bridge first');}await NC.Installer.install(id);render();}else if(b.dataset.a==='uninstall'){await NC.Installer.uninstall(id);render();}else if(b.dataset.a==='share')await share(id);else if(b.dataset.a==='install-community')await installCommunity(id);else if(b.dataset.a==='open')toast('Installed connector is available to assigned tools.');}catch(err){fail(err);}
 });
 function startCreate(kind){editing=null;resetForm();openDialog(kind);}
-$('bAddAI').onclick=()=>startCreate('ai');$('bAddExt').onclick=()=>startCreate('ext');$('bAddLoc').onclick=()=>startCreate('loc');$('bS').onclick=async()=>{const b=$('bS');if(b.disabled)return;const label=b.textContent;b.disabled=true;b.textContent='SAVING...';try{await save();}catch(e){fail(e);}finally{if($('ov').classList.contains('show')){b.textContent=label;updateSaveState();}}};$('ext-auth').addEventListener('change',syncExternalAuth);syncExternalAuth();$('bX').onclick=$('bC').onclick=closeDialog;
+$('bAddAI').onclick=()=>startCreate('ai');$('bAddExt').onclick=()=>startCreate('ext');$('bAddLoc').onclick=()=>startCreate('loc');$('bS').onclick=async()=>{const b=$('bS');if(b.disabled)return;const label=b.textContent;b.disabled=true;b.textContent='SAVING...';try{await save();}catch(e){fail(e);}finally{if($('ov').classList.contains('show')){b.textContent=label;updateSaveState();}}};$('ext-auth').addEventListener('change',syncExternalAuth);$('bHFCPUPreset').addEventListener('click',applyHuggingFaceCPUPreset);$('ai-provider').addEventListener('change',syncAIProvider);syncAIProvider();syncExternalAuth();$('bX').onclick=$('bC').onclick=closeDialog;
 $('ov').onclick=e=>{if(e.target===$('ov'))closeDialog();};document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>openDialog(t.dataset.t));
 document.querySelectorAll('.stab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.stab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.spane').forEach(x=>x.classList.toggle('show',x.id==='s-'+t.dataset.s));});
 $('pyCode').addEventListener('input',analyze);$('bBridge').onclick=openBridge;$('bPending').onclick=async()=>{try{await showPending();}catch(e){fail(e);}};
@@ -292,7 +361,23 @@ $('pendingX').onclick=()=>$('pendingOv').classList.remove('show');$('pendingOv')
 $('bridgeX').onclick=$('brClose').onclick=()=>$('bridgeOv').classList.remove('show');$('bridgeOv').onclick=e=>{if(e.target===$('bridgeOv'))$('bridgeOv').classList.remove('show');};$('brGo').onclick=async()=>{NC.Bridge.setCfg({url:$('brUrl').value.trim()||'http://127.0.0.1:8765',token:$('brTok').value.trim()});await refreshBridge();toast('Bridge state: '+bridge.state,bridge.state!=='ok');};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDialog();$('pendingOv').classList.remove('show');$('bridgeOv').classList.remove('show');}});
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;const d=window.QuOLabNexusCore.normalizeIncoming(e.data||{});if(['NEXUS_USER','NEXUS_USER_UPDATE'].includes(d.type)){user=d.user||null;pendingCount();}});
-NC.Assignments.normalize();normalizeExclusiveState();analyze();render();refreshBridge();loadCommunity();setInterval(()=>{if(navigator.onLine)refreshBridge();},15000);
+NC.Assignments.normalize();
+function migrateQcolMotorCPUConnector(){
+ let changed=false;
+ const rec=S.all().find(r=>r&&r.kind==='ext'&&r.ext&&r.ext.category==='classical'&&(()=>{try{return new URL(r.ext.baseUrl).hostname.toLowerCase()==='francilaffita1027-qcol-motor.hf.space';}catch(_){return false;}})());
+ if(!rec)return;
+ if(rec.ext.auth==='apikey'){S.patch(rec.id,r=>{r.ext.auth='bearer';});changed=true;}
+ for(const tool of ['open_lab','notebook','apps','app_studio']){
+  const moduleId={open_lab:'architect',notebook:'architect-pro',apps:'quantum-puzzle',app_studio:'quantum-app-studio'}[tool];
+  const current=NC.Assignments.get(moduleId,'cpu');
+  if(current==='founder'){
+   try{NC.Assignments.bind(rec.id,tool,'cpu');changed=true;}catch(_){}
+  }
+ }
+ return changed;
+}
+migrateQcolMotorCPUConnector();
+normalizeExclusiveState();analyze();render();refreshBridge();loadCommunity();renderRouteWarnings();NC.Store.subscribe(()=>renderRouteWarnings());setInterval(()=>{if(navigator.onLine)refreshBridge();},15000);
 })();
 </script>
 </body>
