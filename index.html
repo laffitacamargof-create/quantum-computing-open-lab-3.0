@@ -397,6 +397,69 @@ body::before{content:'';position:fixed;inset:0;
 #ai-panel-wrapper .katex-display{margin:.7rem 0;padding:.5rem .4rem;overflow-x:auto;overflow-y:hidden;background:rgba(0,136,255,.07);border:1px solid rgba(0,136,255,.18);border-radius:10px;text-align:center}
 #ai-panel-wrapper .katex-display>.katex{white-space:nowrap}
 #ai-panel-wrapper .math-fallback{white-space:pre-wrap}
+
+/* QUOLAB NEXUS 3.0 — Windows-inspired desktop shell */
+#openq-header{display:none!important}
+#module-container{padding-top:0!important;min-height:100vh!important;background:#f5f6f8!important}
+#screen-home{position:fixed!important;inset:0!important;z-index:10!important;min-height:100vh!important;height:100vh!important;overflow:hidden!important;background:#f5f6f8!important;color:#17202b!important;animation:none!important}
+#qn-desktop{position:absolute;inset:0;background:#f5f6f8;color:#18212c;font-family:Segoe UI,Arial,sans-serif;overflow:hidden}
+#qn-orb-launcher{position:absolute;left:16px;top:18px;width:48px;height:48px;border:0;border-radius:50%;background:#080b10;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:80;box-shadow:0 3px 14px #0003;transition:transform .18s,background .18s}
+#qn-orb-launcher:hover{transform:scale(1.07);background:#171d27}
+#qn-orb-launcher svg{width:31px;height:31px;fill:none;stroke:#fff;stroke-width:2.3}
+#qn-orb-launcher svg circle{fill:#fff;stroke:#fff}
+#qn-start-panel{position:absolute;left:16px;top:76px;bottom:58px;width:286px;background:#080b10;color:#f4f6fa;border:1px solid #242a34;border-radius:12px;box-shadow:0 16px 44px #0004;z-index:79;padding:18px 12px;display:flex;flex-direction:column;transform:translateX(calc(-100% - 24px));opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease}
+#qn-start-panel.open{transform:translateX(0);opacity:1;pointer-events:auto}
+.qn-start-head{display:flex;align-items:center;gap:11px;padding:5px 10px 18px;border-bottom:1px solid #ffffff22;font-size:17px}
+.qn-start-mark{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#202833;color:#fff;font-size:22px}
+.qn-start-caption{font-size:10px;letter-spacing:.14em;color:#9ba6b5;padding:18px 10px 9px}
+#qn-start-links{overflow:auto;display:flex;flex-direction:column;gap:4px}
+#qn-start-links .menu-card{display:flex!important;align-items:center;gap:12px;min-height:43px;padding:9px 11px;margin:0;border:0;border-radius:7px;background:transparent!important;color:#f4f6fa!important;box-shadow:none!important;transform:none!important;animation:none!important}
+#qn-start-links .menu-card:hover{background:#202833!important}
+#qn-start-links .menu-card::before,#qn-start-links .menu-card .card-desc,#qn-start-links .menu-card .card-badge{display:none!important}
+#qn-start-links .menu-card .card-icon-box{width:26px;height:26px;min-width:26px;margin:0;background:transparent;border:0;display:grid;place-items:center}
+#qn-start-links .menu-card .card-icon-box svg{width:23px;height:23px}
+#qn-start-links .menu-card .card-title{font-size:13px!important;font-weight:500!important;color:#f4f6fa!important;letter-spacing:0!important}
+.qn-start-foot{margin-top:auto;border-top:1px solid #ffffff22;padding:13px 10px 2px;color:#8e9aaa;font-size:11px}
+#qn-desktop-titlebar{position:absolute;left:78px;right:0;top:0;height:58px;display:flex;align-items:center;gap:11px;padding:0 20px;background:#fff;border-bottom:1px solid #dfe3e8;z-index:20}
+.qn-project-mark{width:29px;height:29px;border-radius:6px;background:#edf1f5;display:grid;place-items:center;color:#202a36;font-size:18px}
+.qn-project-name{font-size:14px;font-weight:600;color:#202a36}
+.qn-project-status{font-size:9px;letter-spacing:.13em;color:#87919e;border-left:1px solid #d9dee5;padding-left:11px}
+.qn-title-spacer{flex:1}
+#qn-workspace-save{border:1px solid #d7dce3;background:#fff;border-radius:6px;padding:7px 12px;color:#303a47;font-size:12px;cursor:pointer}
+#qn-workspace-save:hover{background:#f1f4f7}
+#qn-desktop-canvas{position:absolute;left:0;right:0;top:58px;bottom:48px;background:#f5f6f8}
+.qn-desktop-hint{position:absolute;left:88px;top:24px;color:#b1b8c2;font-size:12px;letter-spacing:.02em}
+#qn-taskbar{position:absolute;left:0;right:0;bottom:0;height:48px;background:#fff;border-top:1px solid #dfe3e8;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:85}
+.qn-taskbar-start{width:34px;height:34px;border:0;border-radius:7px;background:#10151d;color:#fff;font-size:20px;cursor:pointer}
+#qn-taskbar-apps{display:flex;align-items:center;gap:6px;flex:1;overflow:auto}
+.qn-taskbar-app{max-width:190px;border:1px solid #e0e4e9;background:#f7f8fa;color:#344050;border-radius:6px;padding:7px 12px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.qn-taskbar-app.active{background:#e9eef5;border-color:#bdc8d6}
+.qn-taskbar-clock{font-size:10px;color:#8993a0;letter-spacing:.08em}
+.qn-logout{border:1px solid #d5dbe3;border-radius:6px;background:white;padding:7px 12px;color:#354050;cursor:pointer}
+#menu-grid{display:none!important}
+#screen-home .menu-hero,#screen-home .openq-footer{display:none!important}
+.screen.windowed{display:flex!important;position:fixed!important;left:9vw;top:12vh;width:82vw;height:78vh;min-height:0!important;z-index:55!important;background:#fff!important;border:1px solid #cfd5dd;border-radius:9px;box-shadow:0 18px 60px #17202b35;overflow:hidden;animation:none!important}
+.screen.windowed .screen-hdr{display:none!important}
+.qn-window-chrome{height:42px;min-height:42px;display:flex;align-items:center;gap:10px;padding:0 9px 0 14px;background:#fff;border-bottom:1px solid #e2e6eb;color:#26313e;cursor:move;user-select:none}
+.qn-window-appname{font-size:12px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qn-window-controls{display:flex;align-items:center;gap:3px}
+.qn-window-controls button{width:34px;height:28px;border:0;border-radius:4px;background:transparent;color:#46515e;font-size:15px;cursor:pointer}
+.qn-window-controls button:hover{background:#edf0f4}
+.qn-window-controls button.qn-close:hover{background:#d93025;color:white}
+.screen.windowed>.module-iframe-wrap,.screen.windowed>.module-placeholder{flex:1;min-height:0;height:calc(100% - 42px);overflow:auto}
+.screen.windowed .module-iframe{height:100%;min-height:0!important}
+.screen.windowed.qn-maximized{left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0!important}
+.screen.qn-minimized{display:none!important}
+@media(max-width:700px){
+ #qn-orb-launcher{left:10px;top:10px;width:42px;height:42px}
+ #qn-desktop-titlebar{left:60px;height:54px;padding:0 10px;gap:7px}
+ .qn-project-name{font-size:12px}
+ .qn-project-status{display:none}
+ #qn-desktop-canvas{top:54px}
+ #qn-start-panel{left:9px;top:60px;width:min(286px,calc(100vw - 18px));bottom:55px}
+ .screen.windowed{left:2vw!important;top:5vh!important;width:96vw!important;height:88vh!important}
+ .qn-window-controls button{width:30px}
+}
 </style>
 <link rel="stylesheet" href="quolab-nexus-quantum-theme.css?v=3.0.0-rebuild1">
 <link rel="stylesheet" href="quolab-nexus-rebuild.css?v=3.0.0">
@@ -615,30 +678,40 @@ body::before{content:'';position:fixed;inset:0;
 <div id="module-container">
 
   <div class="screen active" id="screen-home">
-    <div class="menu-hero">
-      <h1>⚛ QUANTUM COMPUTING OPEN LAB</h1>
-      <p>It's not just an open ecosystem — it's a board where every piece fits, contributes a unique function, and combines with the others to create larger architectures and pieces. The board is an infinite puzzle where everyone can contribute, integrating frameworks, libraries, algorithms, and quantum hardware into a single universal layer accessible to all.</p>
-    </div>
-    <div id="logout-bar" style="display:none;position:absolute;top:.6rem;right:.7rem;z-index:20;">
-      <button onclick="QuOLabNexus.doLogout()" style="
-        background:rgba(255,68,102,.08);
-        border:1px solid rgba(255,68,102,.3);
-        border-radius:6px;
-        color:#ff8899;
-        font-family:var(--orb);
-        font-size:.48rem;
-        padding:.28rem .65rem;
-        cursor:pointer;
-        letter-spacing:.05em;
-        transition:all .2s;
-      " onmouseover="this.style.background='rgba(255,68,102,.18)'"
-         onmouseout="this.style.background='rgba(255,68,102,.08)'">
-        ✕ LOGOUT
+    <div id="qn-desktop">
+      <button id="qn-orb-launcher" type="button" aria-label="Abrir Quantum Nexus" title="Quantum Nexus">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(35 32 32)" />
+          <ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(-35 32 32)" />
+          <circle cx="32" cy="32" r="4" />
+        </svg>
       </button>
-    </div>
-    <div class="menu-grid" id="menu-grid"></div>
-    <div class="openq-footer">
-      Founded by <span>Franci Laffita Camargo</span> · Open core quantum ecosystem — built so anyone can access, build and benefit from quantum computing.
+      <aside id="qn-start-panel" aria-hidden="true">
+        <div class="qn-start-head"><span class="qn-start-mark">⚛</span><strong>Quantum Nexus</strong></div>
+        <div class="qn-start-caption">HERRAMIENTAS Y ESPACIOS</div>
+        <div id="qn-start-links"></div>
+        <div class="qn-start-foot">QuOLab Nexus 3.0</div>
+      </aside>
+      <header id="qn-desktop-titlebar">
+        <div class="qn-project-mark">◫</div>
+        <div class="qn-project-name">OpenLab Nova Project</div>
+        <div class="qn-project-status">WORKSPACE</div>
+        <div class="qn-title-spacer"></div>
+        <button type="button" id="qn-workspace-save" title="Guardar espacio de trabajo">Guardar</button>
+      </header>
+      <main id="qn-desktop-canvas" aria-label="Escritorio de Quantum Nexus">
+        <div class="qn-desktop-hint">Quantum Nexus · Escritorio de trabajo</div>
+        <div id="qn-desktop-icons"></div>
+      </main>
+      <footer id="qn-taskbar">
+        <button class="qn-taskbar-start" type="button" aria-label="Quantum Nexus" title="Quantum Nexus">⚛</button>
+        <div id="qn-taskbar-apps"></div>
+        <div class="qn-taskbar-clock" id="qn-taskbar-clock">QUOLAB NEXUS</div>
+      </footer>
+      <div id="logout-bar" style="display:none;position:absolute;right:18px;bottom:58px;z-index:30;">
+        <button onclick="QuOLabNexus.doLogout()" class="qn-logout">Cerrar sesión</button>
+      </div>
+      <div id="menu-grid" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -3442,5 +3515,39 @@ window.QuOLabNexus = QuOLabNexus;
 window.OpenQ = QuOLabNexus; // Alias temporal para módulos externos aún no migrados
 document.addEventListener('DOMContentLoaded', QuOLabNexus.init);
 </script>
+
+<script>
+/* QuOLab Nexus 3.0 desktop shell and window manager */
+(function(){
+ const $=id=>document.getElementById(id);
+ const panel=$('qn-start-panel'),launcher=$('qn-orb-launcher'),grid=$('menu-grid'),links=$('qn-start-links'),taskbar=$('qn-taskbar-apps');
+ if(!panel||!launcher||!grid||!links||!taskbar)return;
+ function fillMenu(){if(grid.children.length){links.innerHTML='';Array.from(grid.children).forEach(card=>links.appendChild(card));}}
+ const menuObserver=new MutationObserver(fillMenu);menuObserver.observe(grid,{childList:true,subtree:false});fillMenu();
+ function toggleMenu(force){const open=typeof force==='boolean'?force:!panel.classList.contains('open');panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open));}
+ launcher.addEventListener('click',()=>toggleMenu());$('qn-taskbar').querySelector('.qn-taskbar-start').addEventListener('click',()=>toggleMenu());
+ document.addEventListener('click',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target)&&!launcher.contains(e.target)&&!e.target.closest('.qn-taskbar-start'))toggleMenu(false)});
+ const names={projects:'Projects',architect:'Quantum Open Lab','architect-pro':'Quantum Notebook',connectors:'Nexus Connectors','nexus-connectors':'Nexus Connectors',account:'My Account',founder:'Configuration',help:'Help','quantum-puzzle':'Quantum Puzzles','circuit-researcher':'Investigador'};
+ const minimized=new Map();
+ function addTask(id,name){let b=taskbar.querySelector('[data-window="'+id+'"]');if(!b){b=document.createElement('button');b.className='qn-taskbar-app';b.dataset.window=id;b.textContent=name;b.addEventListener('click',()=>{const el=$(id);if(!el)return;el.classList.remove('qn-minimized');el.classList.add('active');el.style.zIndex=++z;minimized.delete(id);b.classList.add('active')});taskbar.appendChild(b)}b.classList.add('active')}
+ let z=60;
+ function makeWindow(el){
+  if(!el||el.id==='screen-home'||el.dataset.qnWindowReady)return;
+  el.dataset.qnWindowReady='1';el.classList.add('windowed');el.style.zIndex=++z;
+  const id=el.id.replace(/^screen-/,'');const title=names[id]||id.replace(/-/g,' ').replace(/w/g,x=>x.toUpperCase());
+  const bar=document.createElement('div');bar.className='qn-window-chrome';bar.innerHTML='<span class="qn-window-appname"></span><div class="qn-window-controls"><button type="button" data-act="min" title="Minimizar">—</button><button type="button" data-act="max" title="Maximizar / restaurar">□</button><button type="button" data-act="close" class="qn-close" title="Cerrar">×</button></div>';bar.querySelector('.qn-window-appname').textContent=title;el.insertBefore(bar,el.firstChild);
+  bar.querySelector('[data-act="min"]').addEventListener('click',e=>{e.stopPropagation();el.classList.add('qn-minimized');el.classList.remove('active');addTask(el.id,title)});
+  bar.querySelector('[data-act="max"]').addEventListener('click',e=>{e.stopPropagation();el.classList.toggle('qn-maximized')});
+  bar.querySelector('[data-act="close"]').addEventListener('click',e=>{e.stopPropagation();el.classList.remove('active','qn-maximized','qn-minimized');const b=taskbar.querySelector('[data-window="'+el.id+'"]');if(b)b.remove();if(window.QuOLabNexus&&QuOLabNexus.nav)QuOLabNexus.nav('home')});
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||el.classList.contains('qn-maximized'))return;const r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,l=r.left,t=r.top;bar.setPointerCapture(e.pointerId);function move(ev){el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth,l+ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-48, t+ev.clientY-sy))+'px'}function up(){bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',up)}bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',up)});
+  el.addEventListener('pointerdown',()=>{el.style.zIndex=++z},{passive:true});
+ }
+ const screenObserver=new MutationObserver(()=>{const active=document.querySelector('.screen.active');if(active&&active.id!=='screen-home'){makeWindow(active);active.classList.remove('qn-minimized');const b=taskbar.querySelector('[data-window="'+active.id+'"]');if(b)b.classList.remove('active')}});
+ screenObserver.observe($('module-container'),{subtree:true,attributes:true,attributeFilter:['class']});
+ document.querySelectorAll('.screen:not(#screen-home)').forEach(makeWindow);
+ $('qn-workspace-save').addEventListener('click',()=>{try{localStorage.setItem('qnexus_desktop_workspace_v1',JSON.stringify({name:'OpenLab Nova Project',savedAt:new Date().toISOString(),minimized:Array.from(minimized.keys())}));const b=$('qn-workspace-save');b.textContent='Guardado';setTimeout(()=>b.textContent='Guardar',1400)}catch(e){alert('No se pudo guardar este espacio de trabajo en este navegador.')}});
+})();
+</script>
+
 </body>
 </html>
