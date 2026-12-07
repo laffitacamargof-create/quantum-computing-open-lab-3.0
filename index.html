@@ -475,6 +475,21 @@ body::before{content:'';position:fixed;inset:0;
 #ai-panel-wrapper .ai-bubble{z-index:901!important}
 #ai-panel-wrapper.open{z-index:900!important}
 #qn-desktop{isolation:isolate}
+
+/* Start menu is a program launcher, never a card gallery */
+#qn-start-links .menu-card{position:relative!important;width:100%!important;min-height:42px!important;height:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;padding:8px 12px!important;border:0!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;cursor:default!important}
+#qn-start-links .menu-card:hover{background:#252d39!important;transform:none!important}
+#qn-start-links .menu-card .card-desc,#qn-start-links .menu-card .card-badge{display:none!important}
+#qn-start-links .menu-card .card-title{margin:0!important;padding:0!important}
+#qn-start-links .menu-card .card-icon-box{flex:0 0 28px!important;margin:0 10px 0 0!important}
+#qn-start-links .menu-card.locked{opacity:.6}
+#qn-desktop-icons{position:absolute;inset:58px 18px 18px;display:flex;align-content:flex-start;align-items:flex-start;gap:18px;flex-wrap:wrap;pointer-events:none}
+.qn-desktop-shortcut{pointer-events:auto;width:88px;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:10px 5px;border:1px solid transparent;border-radius:7px;background:transparent;color:#35404e;font:12px Segoe UI,Arial,sans-serif;cursor:default}
+.qn-desktop-shortcut:hover{background:#e8edf3;border-color:#d5dde7}
+.qn-desktop-shortcut .shortcut-icon{width:36px;height:36px;display:grid;place-items:center;color:#27384b;font-size:28px}
+.qn-desktop-shortcut .shortcut-name{text-align:center;line-height:1.25;max-width:82px;overflow-wrap:anywhere}
+#qn-desktop-canvas .qn-desktop-hint{display:none!important}
+#qn-start-links .menu-card[draggable="true"]{cursor:grab!important}
 </style>
 <link rel="stylesheet" href="quolab-nexus-quantum-theme.css?v=3.0.0-rebuild1">
 <link rel="stylesheet" href="quolab-nexus-rebuild.css?v=3.0.0">
@@ -3561,6 +3576,45 @@ document.addEventListener('DOMContentLoaded', QuOLabNexus.init);
  screenObserver.observe($('module-container'),{subtree:true,attributes:true,attributeFilter:['class']});
  document.querySelectorAll('.screen:not(#screen-home)').forEach(makeWindow);
  $('qn-workspace-save').addEventListener('click',()=>{try{localStorage.setItem('qnexus_desktop_workspace_v1',JSON.stringify({name:'OpenLab Nova Project',savedAt:new Date().toISOString(),minimized:Array.from(minimized.keys())}));const b=$('qn-workspace-save');b.textContent='Guardado';setTimeout(()=>b.textContent='Guardar',1400)}catch(e){alert('No se pudo guardar este espacio de trabajo en este navegador.')}});
+})();
+</script>
+
+
+<script>
+/* Quantum Nexus desktop shortcuts: drag from Start, double-click to launch */
+(function(){
+ const $=id=>document.getElementById(id),links=$('qn-start-links'),desk=$('qn-desktop-icons');
+ if(!links||!desk)return;
+ function label(card){return card.querySelector('.card-title')?.textContent?.trim()||'Application'}
+ function screenOf(card){const m=(card.getAttribute('onclick')||'').match(/nav\('([^']+)'\)/);return m?m[1]:null}
+ function iconOf(card){const icon=card.querySelector('.card-icon-box');return icon?icon.innerHTML:'◈'}
+ function addShortcut(card,x,y){
+  const screen=screenOf(card);if(!screen)return;
+  const name=label(card);if(desk.querySelector('[data-shortcut="'+screen+'"]'))return;
+  const b=document.createElement('button');b.type='button';b.className='qn-desktop-shortcut';b.dataset.shortcut=screen;
+  b.innerHTML='<span class="shortcut-icon"></span><span class="shortcut-name"></span>';
+  b.querySelector('.shortcut-icon').innerHTML=iconOf(card);b.querySelector('.shortcut-name').textContent=name;
+  if(x!=null){b.style.position='absolute';b.style.left=x+'px';b.style.top=y+'px'}
+  b.title='Doble clic para abrir '+name;b.addEventListener('dblclick',()=>QuOLabNexus.nav(screen));
+  b.addEventListener('click',()=>{desk.querySelectorAll('.qn-desktop-shortcut').forEach(v=>v.style.background='');b.style.background='#e1e8f0'});
+  desk.appendChild(b);
+ }
+ function decorate(){
+  links.querySelectorAll('.menu-card').forEach(card=>{
+   if(card.dataset.qnLauncherReady)return;card.dataset.qnLauncherReady='1';
+   const screen=screenOf(card);if(!screen)return;
+   card.setAttribute('draggable','true');
+   card.addEventListener('dragstart',e=>{e.dataTransfer.setData('application/x-qn-shortcut',screen);e.dataTransfer.effectAllowed='copy'});
+   card.addEventListener('contextmenu',e=>{e.preventDefault();addShortcut(card)});
+   card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}});
+  });
+ }
+ const obs=new MutationObserver(decorate);obs.observe(links,{childList:true,subtree:true});decorate();
+ const canvas=$('qn-desktop-canvas');
+ canvas.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-qn-shortcut'))e.preventDefault()});
+ canvas.addEventListener('drop',e=>{const screen=e.dataTransfer.getData('application/x-qn-shortcut');if(!screen)return;e.preventDefault();const card=[...links.querySelectorAll('.menu-card')].find(v=>screenOf(v)===screen);if(card){const r=canvas.getBoundingClientRect();addShortcut(card,e.clientX-r.left-44,e.clientY-r.top-44)}});
+ try{const saved=JSON.parse(localStorage.getItem('qnexus_desktop_shortcuts_v1')||'[]');saved.forEach(screen=>{const card=[...links.querySelectorAll('.menu-card')].find(v=>screenOf(v)===screen);if(card)addShortcut(card)})}catch(_){}
+ window.addEventListener('beforeunload',()=>{try{localStorage.setItem('qnexus_desktop_shortcuts_v1',JSON.stringify([...desk.querySelectorAll('[data-shortcut]')].map(x=>x.dataset.shortcut)))}catch(_){}});
 })();
 </script>
 
