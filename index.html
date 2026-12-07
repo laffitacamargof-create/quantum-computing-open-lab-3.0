@@ -3534,7 +3534,7 @@ document.addEventListener('DOMContentLoaded', QuOLabNexus.init);
  function makeWindow(el){
   if(!el||el.id==='screen-home'||el.dataset.qnWindowReady)return;
   el.dataset.qnWindowReady='1';el.classList.add('windowed');el.style.zIndex=++z;
-  const id=el.id.replace(/^screen-/,'');const title=names[id]||id.replace(/-/g,' ').replace(/w/g,x=>x.toUpperCase());
+  const id=el.id.replace(/^screen-/,'');const title=names[id]||id.replace(/-/g,' ').replace(/(^|[- ])([a-z])/g,(_,a,b)=>a+b.toUpperCase());
   const bar=document.createElement('div');bar.className='qn-window-chrome';bar.innerHTML='<span class="qn-window-appname"></span><div class="qn-window-controls"><button type="button" data-act="min" title="Minimizar">—</button><button type="button" data-act="max" title="Maximizar / restaurar">□</button><button type="button" data-act="close" class="qn-close" title="Cerrar">×</button></div>';bar.querySelector('.qn-window-appname').textContent=title;el.insertBefore(bar,el.firstChild);
   bar.querySelector('[data-act="min"]').addEventListener('click',e=>{e.stopPropagation();el.classList.add('qn-minimized');el.classList.remove('active');minimized.set(el.id,title);addTask(el.id,title);if(window.QuOLabNexus&&QuOLabNexus.nav)QuOLabNexus.nav('home')});
   bar.querySelector('[data-act="max"]').addEventListener('click',e=>{e.stopPropagation();el.classList.toggle('qn-maximized')});
