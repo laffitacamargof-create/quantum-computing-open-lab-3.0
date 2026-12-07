@@ -469,6 +469,7 @@ body::before{content:'';position:fixed;inset:0;
 /* Keep each app's original chrome and visual identity inside its OS window */
 .screen.windowed{display:none!important;flex-direction:column!important}
 .screen.windowed.active{display:flex!important}
+.screen.windowed.qn-open{display:flex!important}
 .screen.windowed .screen-hdr{background:var(--s,#080d15)!important;color:var(--tx,#e8edf5)!important;border-bottom:1px solid rgba(120,145,170,.2)!important}
 .qn-window-chrome{flex:0 0 42px!important}
 #ai-panel-wrapper{z-index:900!important}
@@ -1788,17 +1789,16 @@ class QuOLabNexusConfigSyncReader {
     const s = screen.replace(/_/g, '-');
     const currentActive = document.querySelector('.screen.active');
     const currentId = currentActive ? currentActive.id : null;
-
-    if (currentId && (currentId === 'screen-architect' || currentId === 'screen-architect-pro') && s === 'home') {
-        clearModuleIframe('architect');
-        clearModuleIframe('architect-pro');
-    }
-
     const _prev = currentId ? currentId.replace(/^screen-/, '') : null;
     if (_prev && _prev !== s && !_backing) { _navStack.push(_prev); if (_navStack.length > 30) _navStack.shift(); }
+
+    // Desktop multi-window: active means focused; qn-open keeps each launched app visible.
     document.querySelectorAll('.screen').forEach(x => x.classList.remove('active'));
     const el = document.getElementById('screen-' + s);
-    if (el) { el.classList.add('active'); }
+    if (el) {
+      el.classList.add('active');
+      if (s !== 'home') el.classList.add('qn-open');
+    }
     window.scrollTo(0, 0);
     if (s !== 'home') loadModule(s);
     if (!_routing) { _shareCtx = null; _setHash((s === 'home' || NO_LINK.includes(s)) ? '' : s); try { document.title = 'Quolab'; } catch (e) {} }
@@ -3547,7 +3547,7 @@ document.addEventListener('DOMContentLoaded', QuOLabNexus.init);
 </script>
 
 <script>
-/* QuOLab Nexus 3.0 desktop shell and window manager */
+/* QuOLab Nexus 3.0 — persistent multi-window manager */
 (function(){
  const $=id=>document.getElementById(id);
  const panel=$('qn-start-panel'),launcher=$('qn-orb-launcher'),grid=$('menu-grid'),links=$('qn-start-links'),taskbar=$('qn-taskbar-apps');
@@ -3558,24 +3558,58 @@ document.addEventListener('DOMContentLoaded', QuOLabNexus.init);
  launcher.addEventListener('click',()=>toggleMenu());$('qn-taskbar').querySelector('.qn-taskbar-start').addEventListener('click',()=>toggleMenu());
  document.addEventListener('click',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target)&&!launcher.contains(e.target)&&!e.target.closest('.qn-taskbar-start'))toggleMenu(false)});
  const names={projects:'Projects',architect:'Quantum Open Lab','architect-pro':'Quantum Notebook',connectors:'Nexus Connectors','nexus-connectors':'Nexus Connectors',account:'My Account',founder:'Configuration',help:'Help','quantum-puzzle':'Quantum Puzzles','circuit-researcher':'Investigador'};
- const minimized=new Map();
- function addTask(id,name){let b=taskbar.querySelector('[data-window="'+id+'"]');if(!b){b=document.createElement('button');b.className='qn-taskbar-app';b.dataset.window=id;b.textContent=name;b.addEventListener('click',()=>{const el=$(id);if(!el)return;el.classList.remove('qn-minimized');minimized.delete(id);if(window.QuOLabNexus&&QuOLabNexus.nav)QuOLabNexus.nav(id.replace(/^screen-/,'').replace(/-/g,'_'));el.style.zIndex=++z;b.classList.add('active')});taskbar.appendChild(b)}b.classList.add('active')}
  let z=60;
+ function titleFor(el){const id=el.id.replace(/^screen-/,'');return names[id]||id.replace(/-/g,' ').replace(/(^|[- ])([a-z])/g,(_,a,b)=>a+b.toUpperCase())}
+ function setTaskActive(id){taskbar.querySelectorAll('.qn-taskbar-app').forEach(b=>b.classList.toggle('active',b.dataset.window===id))}
+ function focusWindow(el){if(!el)return;document.querySelectorAll('.screen.windowed').forEach(x=>x.classList.remove('active'));el.classList.add('active','qn-open');el.classList.remove('qn-minimized');el.style.zIndex=++z;setTaskActive(el.id)}
+ function addTask(el){
+  let b=taskbar.querySelector('[data-window="'+el.id+'"]');
+  if(!b){b=document.createElement('button');b.type='button';b.className='qn-taskbar-app';b.dataset.window=el.id;b.textContent=titleFor(el);b.title='Cambiar a '+b.textContent;b.addEventListener('click',()=>{if(!el.classList.contains('qn-open')){if(window.QuOLabNexus)QuOLabNexus.nav(el.id.replace(/^screen-/,'').replace(/-/g,'_'));}else focusWindow(el)});taskbar.appendChild(b)}
+  return b;
+ }
  function makeWindow(el){
   if(!el||el.id==='screen-home'||el.dataset.qnWindowReady)return;
-  el.dataset.qnWindowReady='1';el.classList.add('windowed');el.style.zIndex=++z;
-  const id=el.id.replace(/^screen-/,'');const title=names[id]||id.replace(/-/g,' ').replace(/(^|[- ])([a-z])/g,(_,a,b)=>a+b.toUpperCase());
-  const bar=document.createElement('div');bar.className='qn-window-chrome';bar.innerHTML='<span class="qn-window-appname"></span><div class="qn-window-controls"><button type="button" data-act="min" title="Minimizar">—</button><button type="button" data-act="max" title="Maximizar / restaurar">□</button><button type="button" data-act="close" class="qn-close" title="Cerrar">×</button></div>';bar.querySelector('.qn-window-appname').textContent=title;el.insertBefore(bar,el.firstChild);
-  bar.querySelector('[data-act="min"]').addEventListener('click',e=>{e.stopPropagation();el.classList.add('qn-minimized');el.classList.remove('active');minimized.set(el.id,title);addTask(el.id,title);if(window.QuOLabNexus&&QuOLabNexus.nav)QuOLabNexus.nav('home')});
-  bar.querySelector('[data-act="max"]').addEventListener('click',e=>{e.stopPropagation();el.classList.toggle('qn-maximized')});
-  bar.querySelector('[data-act="close"]').addEventListener('click',e=>{e.stopPropagation();el.classList.remove('active','qn-maximized','qn-minimized');const b=taskbar.querySelector('[data-window="'+el.id+'"]');if(b)b.remove();if(window.QuOLabNexus&&QuOLabNexus.nav)QuOLabNexus.nav('home')});
-  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||el.classList.contains('qn-maximized'))return;const r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,l=r.left,t=r.top;bar.setPointerCapture(e.pointerId);function move(ev){el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth,l+ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-48, t+ev.clientY-sy))+'px'}function up(){bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',up)}bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',up)});
-  el.addEventListener('pointerdown',()=>{el.style.zIndex=++z},{passive:true});
+  el.dataset.qnWindowReady='1';el.classList.add('windowed');
+  const bar=document.createElement('div');bar.className='qn-window-chrome';
+  bar.innerHTML='<span class="qn-window-appname"></span><div class="qn-window-controls"><button type="button" data-act="min" title="Minimizar">—</button><button type="button" data-act="max" title="Maximizar / restaurar">□</button><button type="button" data-act="close" class="qn-close" title="Cerrar">×</button></div>';
+  bar.querySelector('.qn-window-appname').textContent=titleFor(el);el.insertBefore(bar,el.firstChild);
+  bar.querySelector('[data-act="min"]').addEventListener('click',e=>{
+   e.stopPropagation();el.classList.remove('active','qn-open');el.classList.add('qn-minimized');addTask(el);setTaskActive(null);
+  });
+  bar.querySelector('[data-act="max"]').addEventListener('click',e=>{e.stopPropagation();el.classList.toggle('qn-maximized');focusWindow(el)});
+  bar.querySelector('[data-act="close"]').addEventListener('click',e=>{
+   e.stopPropagation();el.classList.remove('active','qn-open','qn-maximized','qn-minimized');
+   const b=taskbar.querySelector('[data-window="'+el.id+'"]');if(b)b.remove();
+   if(window.QuOLabNexus)QuOLabNexus.nav('home');
+  });
+  bar.addEventListener('pointerdown',e=>{
+   if(e.target.closest('button'))return;focusWindow(el);
+   if(el.classList.contains('qn-maximized'))return;
+   const r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,l=r.left,t=r.top;
+   bar.setPointerCapture(e.pointerId);
+   function move(ev){el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth,l+ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-48,t+ev.clientY-sy))+'px'}
+   function up(){bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)}
+   bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+  });
+  el.addEventListener('pointerdown',()=>focusWindow(el),{passive:true});
  }
- const screenObserver=new MutationObserver(()=>{const active=document.querySelector('.screen.active');if(active&&active.id!=='screen-home'){makeWindow(active);active.classList.remove('qn-minimized');const b=taskbar.querySelector('[data-window="'+active.id+'"]');if(b)b.classList.remove('active')}});
+ const screenObserver=new MutationObserver(()=>{
+  const active=document.querySelector('.screen.active');
+  if(active&&active.id!=='screen-home'){
+   makeWindow(active);active.classList.add('qn-open');active.classList.remove('qn-minimized');
+   addTask(active);setTaskActive(active.id);active.style.zIndex=++z;
+  } else if(active&&active.id==='screen-home'){setTaskActive(null)}
+ });
  screenObserver.observe($('module-container'),{subtree:true,attributes:true,attributeFilter:['class']});
  document.querySelectorAll('.screen:not(#screen-home)').forEach(makeWindow);
- $('qn-workspace-save').addEventListener('click',()=>{try{localStorage.setItem('qnexus_desktop_workspace_v1',JSON.stringify({name:'OpenLab Nova Project',savedAt:new Date().toISOString(),minimized:Array.from(minimized.keys())}));const b=$('qn-workspace-save');b.textContent='Guardado';setTimeout(()=>b.textContent='Guardar',1400)}catch(e){alert('No se pudo guardar este espacio de trabajo en este navegador.')}});
+ $('qn-workspace-save').addEventListener('click',()=>{
+  try{
+   const open=[...document.querySelectorAll('.screen.windowed.qn-open')].map(el=>el.id);
+   const minimized=[...document.querySelectorAll('.screen.windowed.qn-minimized')].map(el=>el.id);
+   localStorage.setItem('qnexus_desktop_workspace_v1',JSON.stringify({name:'OpenLab Nova Project',savedAt:new Date().toISOString(),open,minimized}));
+   const b=$('qn-workspace-save');b.textContent='Guardado';setTimeout(()=>b.textContent='Guardar',1400);
+  }catch(e){alert('No se pudo guardar este espacio de trabajo en este navegador.')}
+ });
 })();
 </script>
 
