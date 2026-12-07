@@ -439,7 +439,12 @@ body::before{content:'';position:fixed;inset:0;
 #menu-grid{display:none!important}
 #screen-home .menu-hero,#screen-home .openq-footer{display:none!important}
 .screen.windowed{display:none!important;position:fixed!important;left:9vw;top:12vh;width:82vw;height:78vh;min-height:0!important;z-index:55!important;background:#fff!important;border:1px solid #cfd5dd;border-radius:9px;box-shadow:0 18px 60px #17202b35;overflow:hidden;animation:none!important}
-.screen.windowed.active{display:flex!important}\n.screen.windowed .screen-hdr{display:none!important}
+.screen.windowed.active{display:flex!important}\n.screen.windowed .screen-hdr{display:flex!important;flex:0 0 auto!important}
+.screen.windowed{background:var(--bg,#05080d)!important;color:var(--tx,#e8edf5)!important}
+.screen.windowed>.module-iframe-wrap{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow:hidden!important}
+.screen.windowed>.module-iframe-wrap>iframe,.screen.windowed .module-iframe{width:100%!important;height:100%!important;min-height:0!important;border:0!important}
+.screen.windowed>.module-iframe-wrap>div{height:100%;min-height:0}
+.screen.windowed .screen-hdr .btn-back{display:none!important}
 .qn-window-chrome{height:42px;min-height:42px;display:flex;align-items:center;gap:10px;padding:0 9px 0 14px;background:#fff;border-bottom:1px solid #e2e6eb;color:#26313e;cursor:move;user-select:none}
 .qn-window-appname{font-size:12px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qn-window-controls{display:flex;align-items:center;gap:3px}
@@ -460,6 +465,16 @@ body::before{content:'';position:fixed;inset:0;
  .screen.windowed{left:2vw!important;top:5vh!important;width:96vw!important;height:88vh!important}
  .qn-window-controls button{width:30px}
 }
+
+/* Keep each app's original chrome and visual identity inside its OS window */
+.screen.windowed{display:none!important;flex-direction:column!important}
+.screen.windowed.active{display:flex!important}
+.screen.windowed .screen-hdr{background:var(--s,#080d15)!important;color:var(--tx,#e8edf5)!important;border-bottom:1px solid rgba(120,145,170,.2)!important}
+.qn-window-chrome{flex:0 0 42px!important}
+#ai-panel-wrapper{z-index:900!important}
+#ai-panel-wrapper .ai-bubble{z-index:901!important}
+#ai-panel-wrapper.open{z-index:900!important}
+#qn-desktop{isolation:isolate}
 </style>
 <link rel="stylesheet" href="quolab-nexus-quantum-theme.css?v=3.0.0-rebuild1">
 <link rel="stylesheet" href="quolab-nexus-rebuild.css?v=3.0.0">
